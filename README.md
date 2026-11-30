@@ -35,6 +35,15 @@ must not contain secrets.
 - `npm run lint` checks the source with Oxlint.
 - `npm run preview` serves the production build locally.
 
+## Container image
+
+The multi-stage `Dockerfile` builds the frontend with Node.js and serves the
+static production files with Nginx. The GitHub Actions workflow publishes
+`ghcr.io/<owner>/<repository>` with a commit SHA tag and a `latest` tag for
+pushes to the default branch. The production build uses the real backend client
+and a relative `/api` path, so the reverse proxy should route `/api/` requests
+to the backend service.
+
 ## Project structure
 
 - `src/main.tsx` creates the React root and renders the application.
@@ -42,5 +51,7 @@ must not contain secrets.
 - `src/components/` contains the access and chat UI components.
 - `src/services/BackendService.ts` encapsulates requests to the backend.
 - `src/services/BackendServiceMock.ts` provides a local mock implementation.
+- `Dockerfile` builds and packages the production frontend.
+- `nginx.conf` configures static serving and the SPA fallback.
 - `vite.config.ts` configures Vite and its React plugin.
 - `tsconfig*.json` contains the TypeScript compiler configuration.
