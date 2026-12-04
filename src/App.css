@@ -34,6 +34,16 @@
   box-shadow: 0 8px 24px rgb(25 42 70 / 8%);
 }
 
+.access-panel--success {
+  border-color: #84c99b;
+  background: #effaf2;
+}
+
+.access-panel--error {
+  border-color: #e4a09c;
+  background: #fff0ef;
+}
+
 .access-panel h2 {
   margin: 0;
   font-size: 1.125rem;
@@ -61,6 +71,12 @@
 .access-status {
   margin: 4px 0 0;
   color: #566174;
+  font-size: 0.9rem;
+}
+
+.access-error {
+  margin: 8px 0 0;
+  color: #a12622;
   font-size: 0.9rem;
 }
 

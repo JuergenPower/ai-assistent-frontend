@@ -18,6 +18,10 @@ export class BackendServiceMock implements BackendClient {
     return this.token.length > 0
   }
 
+  async validateToken(token: string): Promise<boolean> {
+    return token.length > 0
+  }
+
   async createResponse(): Promise<string> {
     return MOCK_RESPONSE
   }

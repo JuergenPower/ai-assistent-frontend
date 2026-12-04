@@ -6,7 +6,12 @@ export type ResponseMessage = {
 export interface BackendClient {
   setToken(token: string): void
   readonly hasToken: boolean
+  validateToken(token: string): Promise<boolean>
   createResponse(messages: ResponseMessage[]): Promise<string>
+}
+
+type TokenValidationResult = {
+  valid: boolean
 }
 
 type ResponsesRequest = {
@@ -36,6 +41,17 @@ function isResponsesResult(value: unknown): value is ResponsesResult {
   )
 }
 
+function isTokenValidationResult(
+  value: unknown,
+): value is TokenValidationResult {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'valid' in value &&
+    typeof value.valid === 'boolean'
+  )
+}
+
 export class BackendService implements BackendClient {
   private readonly baseUrl: string
   private token: string
@@ -51,6 +67,44 @@ export class BackendService implements BackendClient {
 
   get hasToken(): boolean {
     return this.token.length > 0
+  }
+
+  async validateToken(token: string): Promise<boolean> {
+    const response = await fetch(`${this.baseUrl}/api/auth/validate`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (response.status === 401 || response.status === 403) {
+      return false
+    }
+
+    if (!response.ok) {
+      throw new BackendServiceError(
+        `The backend returned HTTP ${response.status}.`,
+        response.status,
+      )
+    }
+
+    let result: unknown
+    try {
+      result = await response.json()
+    } catch {
+      throw new BackendServiceError(
+        'The backend returned invalid JSON.',
+        response.status,
+      )
+    }
+
+    if (!isTokenValidationResult(result)) {
+      throw new BackendServiceError(
+        'The backend response did not contain a valid field.',
+        response.status,
+      )
+    }
+
+    return result.valid
   }
 
   async createResponse(messages: ResponseMessage[]): Promise<string> {

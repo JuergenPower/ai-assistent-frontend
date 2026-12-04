@@ -34,10 +34,20 @@ function App() {
   )
   const [hasToken, setHasToken] = useState(() => backendService.hasToken)
 
-  function handleAuthenticate(newToken: string) {
-    sessionStorage.setItem(TOKEN_STORAGE_KEY, newToken)
+  async function handleAuthenticate(newToken: string): Promise<boolean> {
+    setHasToken(false)
+    backendService.setToken('')
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY)
+
+    const isValid = await backendService.validateToken(newToken)
+    if (!isValid) {
+      return false
+    }
+
     backendService.setToken(newToken)
-    setHasToken(backendService.hasToken)
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, newToken)
+    setHasToken(true)
+    return true
   }
 
   return (
