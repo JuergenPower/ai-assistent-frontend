@@ -1,21 +1,42 @@
 .chat-page {
-  min-height: 100vh;
-  padding: 48px 20px;
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
   background: #f5f7fb;
   color: #202938;
 }
 
 .chat-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  min-height: 0;
+}
+
+.chat-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: min(100%, 760px);
-  margin: 0 auto;
+  gap: 12px;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.chat-main {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .chat-header h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  margin: 0 0 4px;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
 }
 
 .chat-header p {
@@ -26,12 +47,12 @@
 .access-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 24px;
+  gap: 8px;
+  padding: 14px 16px;
   border: 1px solid #dce2eb;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 8px 24px rgb(25 42 70 / 8%);
+  box-shadow: 0 4px 16px rgb(25 42 70 / 8%);
 }
 
 .access-panel--success {
@@ -53,12 +74,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
 }
 
 .access-toggle {
   flex: 0 0 auto;
-  padding: 8px 12px;
+  padding: 6px 10px;
   border: 1px solid #c7cfdb;
   border-radius: 8px;
   background: #fff;
@@ -83,22 +104,22 @@
 .token-form label,
 .chat-form label {
   display: block;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
+  margin-bottom: 5px;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
 .token-form__controls {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px;
+  gap: 8px;
   align-items: end;
 }
 
 .token-form input {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 38px;
+  padding: 8px 10px;
   border: 1px solid #c7cfdb;
   border-radius: 8px;
   color: inherit;
@@ -107,7 +128,7 @@
 
 .chat-locked {
   margin: 0;
-  padding: 20px 24px;
+  padding: 14px 16px;
   border: 1px dashed #c7cfdb;
   border-radius: 12px;
   color: #566174;
@@ -116,6 +137,10 @@
 }
 
 .chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid #dce2eb;
   border-radius: 12px;
@@ -124,8 +149,9 @@
 }
 
 .chat-empty {
+  flex: 1;
   margin: 0;
-  padding: 64px 24px;
+  padding: 32px 16px;
   color: #667085;
   text-align: center;
 }
@@ -133,7 +159,7 @@
 .chat-status,
 .chat-error {
   margin: 0;
-  padding: 12px 24px;
+  padding: 8px 16px;
 }
 
 .chat-status {
@@ -146,18 +172,21 @@
 }
 
 .chat-messages {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   margin: 0;
-  padding: 24px;
+  padding: 16px;
+  overflow-y: auto;
   list-style: none;
 }
 
 .chat-message {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   max-width: min(82%, 620px);
 }
 
@@ -172,16 +201,17 @@
 
 .chat-message__author {
   color: #566174;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
 .chat-message__content {
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 12px 16px;
+  padding: 8px 12px;
   border-radius: 16px;
-  line-height: 1.5;
+  font-size: 0.92rem;
+  line-height: 1.4;
   white-space: pre-wrap;
 }
 
@@ -196,21 +226,22 @@
 }
 
 .chat-form {
-  padding: 20px 24px;
+  flex: 0 0 auto;
+  padding: 12px 16px;
   border-top: 1px solid #e5e9f0;
 }
 
 .chat-form__controls {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px;
+  gap: 8px;
   align-items: end;
 }
 
 .chat-form textarea {
   width: 100%;
-  min-height: 80px;
-  padding: 12px;
+  min-height: 64px;
+  padding: 8px 10px;
   resize: vertical;
   border: 1px solid #c7cfdb;
   border-radius: 8px;
@@ -229,8 +260,8 @@
 
 .token-form button,
 .chat-form button {
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 0;
   border-radius: 8px;
   background: #2459a6;
@@ -246,9 +277,132 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 560px) {
+.usage-panel {
+  padding: 14px 16px;
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(25 42 70 / 8%);
+}
+
+.usage-panel__header,
+.usage-item__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.usage-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.usage-panel__header p,
+.usage-item__header p,
+.usage-item__period,
+.usage-item__unlimited,
+.usage-empty,
+.usage-panel__loading {
+  margin: 4px 0 0;
+  color: #566174;
+  font-size: 0.9rem;
+}
+
+.usage-panel__loading {
+  flex: 0 0 auto;
+}
+
+.usage-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.usage-item strong {
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.usage-bar {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e9f0;
+}
+
+.usage-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2459a6;
+  transition: width 200ms ease;
+}
+
+.usage-bar--over-limit span {
+  background: #c33b35;
+}
+
+.usage-item__period {
+  margin-top: 6px;
+}
+
+.usage-error,
+.usage-errors {
+  color: #a12622;
+  font-size: 0.9rem;
+}
+
+.usage-error {
+  margin: 16px 0 0;
+}
+
+.usage-errors {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e9f0;
+}
+
+.usage-errors p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 760px) {
   .chat-page {
-    padding: 28px 12px;
+    height: auto;
+    min-height: 100vh;
+    padding: 20px 12px;
+    overflow: visible;
+  }
+
+  .chat-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    height: auto;
+  }
+
+  .chat-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .chat-main {
+    height: auto;
+    overflow: visible;
+  }
+
+  .chat-panel {
+    height: auto;
+    min-height: auto;
   }
 
   .chat-messages {
@@ -274,5 +428,18 @@
   .token-form button,
   .chat-form button {
     justify-self: end;
+  }
+
+  .usage-panel {
+    padding: 16px;
+  }
+
+  .usage-item__header {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .usage-item strong {
+    text-align: left;
   }
 }

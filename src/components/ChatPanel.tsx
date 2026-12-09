@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import {
   type BackendClient,
   BackendServiceError,
@@ -18,6 +18,14 @@ function ChatPanel({ backend }: ChatPanelProps) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const messagesContainerRef = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    const messagesContainer = messagesContainerRef.current
+    if (messagesContainer) {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight
+    }
+  }, [messages])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -79,7 +87,11 @@ function ChatPanel({ backend }: ChatPanelProps) {
       {messages.length === 0 ? (
         <p className="chat-empty">No messages yet.</p>
       ) : (
-        <ol className="chat-messages" aria-live="polite">
+        <ol
+          className="chat-messages"
+          aria-live="polite"
+          ref={messagesContainerRef}
+        >
           {messages.map((message) => (
             <li
               className={`chat-message chat-message--${message.role}`}

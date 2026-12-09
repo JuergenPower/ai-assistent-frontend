@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AccessPanel from './components/AccessPanel'
 import ChatPanel from './components/ChatPanel'
+import UsagePanel from './components/UsagePanel'
 import { BackendService, type BackendClient } from './services/BackendService'
 import { BackendServiceMock } from './services/BackendServiceMock'
 import './App.css'
@@ -53,20 +54,28 @@ function App() {
   return (
     <main className="chat-page">
       <div className="chat-layout">
-        <header className="chat-header">
-          <h1>AI Investigation Assistant</h1>
-          <p>Ask a question to try the chat.</p>
-        </header>
+        <aside className="chat-sidebar">
+          <header className="chat-header">
+            <h1>AI Investigation Assistant</h1>
+          </header>
 
-        <AccessPanel hasToken={hasToken} onAuthenticate={handleAuthenticate} />
+          <AccessPanel
+            hasToken={hasToken}
+            onAuthenticate={handleAuthenticate}
+          />
 
-        {hasToken ? (
-          <ChatPanel backend={backendService} />
-        ) : (
-          <p className="chat-locked">
-            The chat will be available after you authenticate.
-          </p>
-        )}
+          {hasToken && <UsagePanel backend={backendService} />}
+        </aside>
+
+        <section className="chat-main">
+          {hasToken ? (
+            <ChatPanel backend={backendService} />
+          ) : (
+            <p className="chat-locked">
+              The chat will be available after you authenticate.
+            </p>
+          )}
+        </section>
       </div>
     </main>
   )
