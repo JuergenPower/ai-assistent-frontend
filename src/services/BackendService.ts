@@ -3,6 +3,17 @@ export type ResponseMessage = {
   content: string
 }
 
+export type WorkflowStep = {
+  node: string
+  message: string
+  status: string
+}
+
+export type ResponsesResult = {
+  text: string
+  workflow: WorkflowStep[]
+}
+
 export type BillingPeriod = {
   type: 'calendar_month' | 'provider_billing_cycle'
   label: string
@@ -36,7 +47,7 @@ export interface BackendClient {
   setToken(token: string): void
   readonly hasToken: boolean
   validateToken(token: string): Promise<boolean>
-  createResponse(messages: ResponseMessage[]): Promise<string>
+  createResponse(messages: ResponseMessage[]): Promise<ResponsesResult>
   getUsage(): Promise<UsageResponse>
 }
 
@@ -46,10 +57,6 @@ type TokenValidationResult = {
 
 type ResponsesRequest = {
   messages: ResponseMessage[]
-}
-
-type ResponsesResult = {
-  text: string
 }
 
 export class BackendServiceError extends Error {
@@ -67,7 +74,23 @@ function isResponsesResult(value: unknown): value is ResponsesResult {
     typeof value === 'object' &&
     value !== null &&
     'text' in value &&
-    typeof value.text === 'string'
+    typeof value.text === 'string' &&
+    'workflow' in value &&
+    Array.isArray(value.workflow) &&
+    value.workflow.every(isWorkflowStep)
+  )
+}
+
+function isWorkflowStep(value: unknown): value is WorkflowStep {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'node' in value &&
+    typeof value.node === 'string' &&
+    'message' in value &&
+    typeof value.message === 'string' &&
+    'status' in value &&
+    typeof value.status === 'string'
   )
 }
 
@@ -204,7 +227,7 @@ export class BackendService implements BackendClient {
     return result.valid
   }
 
-  async createResponse(messages: ResponseMessage[]): Promise<string> {
+  async createResponse(messages: ResponseMessage[]): Promise<ResponsesResult> {
     const requestBody: ResponsesRequest = { messages }
     const response = await fetch(`${this.baseUrl}/api/responses`, {
       method: 'POST',
@@ -239,7 +262,7 @@ export class BackendService implements BackendClient {
       )
     }
 
-    return result.text
+    return result
   }
 
   async getUsage(): Promise<UsageResponse> {

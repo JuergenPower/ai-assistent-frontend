@@ -215,6 +215,21 @@
   white-space: pre-wrap;
 }
 
+.chat-message__workflow-button {
+  align-self: flex-start;
+  padding: 3px 7px;
+  border: 1px solid #c7cfdb;
+  border-radius: 6px;
+  background: #fff;
+  color: #2459a6;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.chat-message--user .chat-message__workflow-button {
+  align-self: flex-end;
+}
+
 .chat-message--user .chat-message__content {
   border-bottom-right-radius: 4px;
   background: #dceafe;
@@ -374,6 +389,77 @@
 
 .usage-errors p {
   margin: 4px 0 0;
+}
+
+.workflow-panel {
+  padding: 14px 16px;
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(25 42 70 / 8%);
+}
+
+.workflow-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.workflow-panel__header p,
+.workflow-empty {
+  margin: 4px 0 0;
+  color: #566174;
+  font-size: 0.9rem;
+}
+
+.workflow-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding-top: 10px;
+  border-top: 1px solid #e5e9f0;
+}
+
+.workflow-step:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.workflow-step strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+
+.workflow-step p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  color: #566174;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.workflow-step__status {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #e8edf4;
+  color: #566174;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.workflow-step__status--ok {
+  background: #e1f3e5;
+  color: #24733b;
 }
 
 @media (max-width: 760px) {

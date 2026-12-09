@@ -2,7 +2,9 @@ import { useState } from 'react'
 import AccessPanel from './components/AccessPanel'
 import ChatPanel from './components/ChatPanel'
 import UsagePanel from './components/UsagePanel'
+import WorkflowStepsPanel from './components/WorkflowStepsPanel'
 import { BackendService, type BackendClient } from './services/BackendService'
+import type { WorkflowStep } from './services/BackendService'
 import { BackendServiceMock } from './services/BackendServiceMock'
 import './App.css'
 
@@ -34,6 +36,9 @@ function App() {
     },
   )
   const [hasToken, setHasToken] = useState(() => backendService.hasToken)
+  const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowStep[] | null>(
+    null,
+  )
 
   async function handleAuthenticate(newToken: string): Promise<boolean> {
     setHasToken(false)
@@ -65,11 +70,15 @@ function App() {
           />
 
           {hasToken && <UsagePanel backend={backendService} />}
+          {hasToken && <WorkflowStepsPanel workflow={selectedWorkflow} />}
         </aside>
 
         <section className="chat-main">
           {hasToken ? (
-            <ChatPanel backend={backendService} />
+            <ChatPanel
+              backend={backendService}
+              onWorkflowSelect={setSelectedWorkflow}
+            />
           ) : (
             <p className="chat-locked">
               The chat will be available after you authenticate.

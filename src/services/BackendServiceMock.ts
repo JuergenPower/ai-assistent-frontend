@@ -1,4 +1,8 @@
-import type { BackendClient, UsageResponse } from './BackendService'
+import type {
+  BackendClient,
+  ResponsesResult,
+  UsageResponse,
+} from './BackendService'
 
 const MOCK_RESPONSE =
   'This is a mock response. The frontend is not connected to the LLM yet.'
@@ -56,8 +60,27 @@ export class BackendServiceMock implements BackendClient {
     return token.length > 0
   }
 
-  async createResponse(): Promise<string> {
-    return MOCK_RESPONSE
+  async createResponse(): Promise<ResponsesResult> {
+    return {
+      text: MOCK_RESPONSE,
+      workflow: [
+        {
+          node: 'START',
+          message: 'Workflow Entry Point',
+          status: 'ok',
+        },
+        {
+          node: 'assistant',
+          message: 'Mock assistant produced the answer',
+          status: 'ok',
+        },
+        {
+          node: 'END',
+          message: 'Workflow exit point',
+          status: 'ok',
+        },
+      ],
+    }
   }
 
   async getUsage(): Promise<UsageResponse> {

@@ -3,17 +3,20 @@ import {
   type BackendClient,
   BackendServiceError,
   type ResponseMessage,
+  type WorkflowStep,
 } from '../services/BackendService'
 
 type ChatMessage = ResponseMessage & {
   id: string
+  workflow?: WorkflowStep[]
 }
 
 type ChatPanelProps = {
   backend: BackendClient
+  onWorkflowSelect: (workflow: WorkflowStep[]) => void
 }
 
-function ChatPanel({ backend }: ChatPanelProps) {
+function ChatPanel({ backend, onWorkflowSelect }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -54,13 +57,15 @@ function ChatPanel({ backend }: ChatPanelProps) {
     setIsLoading(true)
 
     try {
-      const responseText = await backend.createResponse(conversation)
+      const response = await backend.createResponse(conversation)
+      onWorkflowSelect(response.workflow)
       setMessages((currentMessages) => [
         ...currentMessages,
         {
           id: crypto.randomUUID(),
           role: 'assistant',
-          content: responseText,
+          content: response.text,
+          workflow: response.workflow,
         },
       ])
     } catch (error: unknown) {
@@ -101,6 +106,15 @@ function ChatPanel({ backend }: ChatPanelProps) {
                 {message.role === 'user' ? 'You' : 'Assistant'}
               </span>
               <p className="chat-message__content">{message.content}</p>
+              {message.role === 'assistant' && message.workflow && (
+                <button
+                  className="chat-message__workflow-button"
+                  onClick={() => onWorkflowSelect(message.workflow ?? [])}
+                  type="button"
+                >
+                  Agent steps
+                </button>
+              )}
             </li>
           ))}
         </ol>
