@@ -61,7 +61,18 @@ function App() {
       <div className="chat-layout">
         <aside className="chat-sidebar">
           <header className="chat-header">
-            <h1>AI Investigation Assistant</h1>
+            <img
+              alt=""
+              className="chat-header__logo"
+              src="/applied-ai-lab.png"
+            />
+            <h1>
+              <img
+                alt="Applied AI Lab"
+                className="chat-header__banner"
+                src="/applied-ai-lab-banner.png"
+              />
+            </h1>
           </header>
 
           <AccessPanel

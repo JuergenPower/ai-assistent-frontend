@@ -1,6 +1,6 @@
-# AI Investigation Assistant
+# Applied AI Lab
 
-React and TypeScript frontend for the AI Investigation Assistant project. The frontend will provide the interface for submitting technical questions and viewing investigation results.
+React and TypeScript frontend for Applied AI Lab. The frontend provides the interface for submitting technical questions and viewing investigation results.
 
 ## Requirements
 

@@ -10,17 +10,22 @@ function AccessPanel({ hasToken, onAuthenticate }: AccessPanelProps) {
   const [isAccessOpen, setIsAccessOpen] = useState(!hasToken)
   const [authenticationStatus, setAuthenticationStatus] = useState<
     'idle' | 'pending' | 'success' | 'error'
-  >('idle')
+  >(hasToken ? 'success' : 'idle')
   const [authenticationErrorMessage, setAuthenticationErrorMessage] = useState('')
 
   async function handleAuthenticate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // prevent reload
 
-    const newToken = tokenDraft.trim()
+    const formToken = new FormData(event.currentTarget).get('backend-token')
+    const newToken =
+      typeof formToken === 'string' ? formToken.trim() : tokenDraft.trim()
     if (!newToken) {
+      setAuthenticationStatus('error')
+      setAuthenticationErrorMessage('Enter a backend token.')
       return
     }
 
+    setTokenDraft(newToken)
     setAuthenticationStatus('pending')
     setAuthenticationErrorMessage('')
 
@@ -52,37 +57,44 @@ function AccessPanel({ hasToken, onAuthenticate }: AccessPanelProps) {
       aria-labelledby="access-heading"
     >
       <div className="access-header">
-        <div>
-          <h2 id="access-heading">Backend access</h2>
-          <p className="access-status" role="status">
-            {authenticationStatus === 'pending'
-              ? 'Validating token...'
-              : authenticationStatus === 'success'
-                ? 'Authentication successful. Chat unlocked.'
-                : authenticationStatus === 'error'
-                  ? 'Authentication failed.'
-                  : hasToken
-                    ? 'Token stored for this tab session.'
-                    : 'Enter a token to unlock the chat.'}
-          </p>
-        </div>
+        <h2 id="access-heading">Backend access</h2>
         <button
-          aria-controls="access-token-form"
+          aria-controls="access-panel-content"
           aria-expanded={isAccessOpen}
-          className="access-toggle"
+          aria-label={`${isAccessOpen ? 'Collapse' : 'Expand'} Backend access`}
+          className="panel-toggle"
           onClick={() => setIsAccessOpen((isOpen) => !isOpen)}
           type="button"
         >
-          {isAccessOpen ? 'Close' : hasToken ? 'Change token' : 'Enter token'}
+          <span
+            aria-hidden="true"
+            className={`panel-toggle__icon${isAccessOpen ? ' panel-toggle__icon--expanded' : ''}`}
+          />
         </button>
       </div>
-      <div hidden={!isAccessOpen} id="access-token-form">
+      <div
+        className="access-panel__content"
+        hidden={!isAccessOpen}
+        id="access-panel-content"
+      >
+        <p className="access-status" role="status">
+          {authenticationStatus === 'pending'
+            ? 'Validating token...'
+            : authenticationStatus === 'success'
+              ? 'Authentication successful. Chat unlocked.'
+              : authenticationStatus === 'error'
+                ? 'Authentication failed.'
+                : hasToken
+                  ? 'Token stored for this tab session.'
+                  : 'Enter a token to unlock the chat.'}
+        </p>
         <form className="token-form" onSubmit={handleAuthenticate}>
           <label htmlFor="backend-token">Backend token</label>
           <div className="token-form__controls">
             <input
               autoComplete="off"
               id="backend-token"
+              name="backend-token"
               onChange={(event) => {
                 setTokenDraft(event.target.value)
                 setAuthenticationStatus('idle')
@@ -92,9 +104,7 @@ function AccessPanel({ hasToken, onAuthenticate }: AccessPanelProps) {
               value={tokenDraft}
             />
             <button
-              disabled={
-                !tokenDraft.trim() || authenticationStatus === 'pending'
-              }
+              disabled={authenticationStatus === 'pending'}
               type="submit"
             >
               {authenticationStatus === 'pending'

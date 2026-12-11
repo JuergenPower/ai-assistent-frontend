@@ -79,6 +79,7 @@ function UsagePanel({ backend }: UsagePanelProps) {
   const [usageErrors, setUsageErrors] = useState<UsageError[]>([])
   const [requestError, setRequestError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(true)
 
   useEffect(() => {
     let componentStillInDOM = true
@@ -125,25 +126,44 @@ function UsagePanel({ backend }: UsagePanelProps) {
   return (
     <section aria-busy={isLoading} className="usage-panel" aria-labelledby="usage-heading">
       <div className="usage-panel__header">
-          <h2 id="usage-heading">Usage</h2>
-          {isLoading && <span className="usage-panel__loading">Loading...</span>}
+        <h2 id="usage-heading">Usage</h2>
+        <button
+          aria-controls="usage-panel-content"
+          aria-expanded={isExpanded}
+          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} Usage`}
+          className="panel-toggle"
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            className={`panel-toggle__icon${isExpanded ? ' panel-toggle__icon--expanded' : ''}`}
+          />
+        </button>
       </div>
-      {requestError && (
-        <p className="usage-error" role="alert">
-          {requestError}
-        </p>
-      )}
-      {!isLoading && usage.length === 0 && !requestError && (
-        <p className="usage-empty">No usage information is available.</p>
-      )}
-      {usage.length > 0 && (
-        <ul className="usage-list">
-          {usage.map((item) => (
-            <UsageItem key={`${item.provider}-${item.scope}`} usageData={item} />
-          ))}
-        </ul>
-      )}
-      <UsageErrorList errors={usageErrors} />
+      <div hidden={!isExpanded} id="usage-panel-content">
+        {isLoading && (
+          <p className="usage-panel__loading" role="status">
+            Loading...
+          </p>
+        )}
+        {requestError && (
+          <p className="usage-error" role="alert">
+            {requestError}
+          </p>
+        )}
+        {!isLoading && usage.length === 0 && !requestError && (
+          <p className="usage-empty">No usage information is available.</p>
+        )}
+        {usage.length > 0 && (
+          <ul className="usage-list">
+            {usage.map((item) => (
+              <UsageItem key={`${item.provider}-${item.scope}`} usageData={item} />
+            ))}
+          </ul>
+        )}
+        <UsageErrorList errors={usageErrors} />
+      </div>
     </section>
   )
 }
