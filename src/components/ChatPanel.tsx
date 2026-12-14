@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import ReactMarkdown from 'react-markdown'
 import {
   type BackendClient,
   BackendServiceError,
@@ -105,7 +106,23 @@ function ChatPanel({ backend, onWorkflowSelect }: ChatPanelProps) {
               <span className="chat-message__author">
                 {message.role === 'user' ? 'You' : 'Assistant'}
               </span>
-              <p className="chat-message__content">{message.content}</p>
+              <div className="chat-message__content">
+                {message.role === 'assistant' ? (
+                  <ReactMarkdown
+                    components={{
+                      a: ({ children, href }) => (
+                        <a href={href} rel="noopener noreferrer" target="_blank">
+                          {children}
+                        </a>
+                      ),
+                    }}
+                  >
+                    {message.content}
+                  </ReactMarkdown>
+                ) : (
+                  message.content
+                )}
+              </div>
               {message.role === 'assistant' && message.workflow && (
                 <button
                   className="chat-message__workflow-button"
