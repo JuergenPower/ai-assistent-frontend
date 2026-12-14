@@ -111,7 +111,8 @@ function isBillingPeriod(value: unknown): value is BillingPeriod {
     value !== null &&
     'type' in value &&
     (value.type === 'calendar_month' ||
-      value.type === 'provider_billing_cycle') &&
+    value.type === 'provider_billing_cycle' ||
+    value.type === 'daily') &&
     'label' in value &&
     typeof value.label === 'string' &&
     'start' in value &&
