@@ -43,12 +43,23 @@ export type UsageResponse = {
   errors: UsageError[]
 }
 
+export type AgentToolInfo = {
+  name: string
+  description: string
+  input_schema: Record<string, unknown>
+}
+
+export type ToolsResponse = {
+  tools: AgentToolInfo[]
+}
+
 export interface BackendClient {
   setToken(token: string): void
   readonly hasToken: boolean
   validateToken(token: string): Promise<boolean>
   createResponse(messages: ResponseMessage[]): Promise<ResponsesResult>
   getUsage(): Promise<UsageResponse>
+  getTools(): Promise<ToolsResponse>
 }
 
 type TokenValidationResult = {
@@ -173,6 +184,23 @@ function isUsageResponse(value: unknown): value is UsageResponse {
   )
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isAgentToolInfo(value: unknown): value is AgentToolInfo {
+  return (
+    isRecord(value) &&
+    typeof value.name === 'string' &&
+    typeof value.description === 'string' &&
+    isRecord(value.input_schema)
+  )
+}
+
+function isToolsResponse(value: unknown): value is ToolsResponse {
+  return isRecord(value) && Array.isArray(value.tools) && value.tools.every(isAgentToolInfo)
+}
+
 export class BackendService implements BackendClient {
   private readonly baseUrl: string
   private token: string
@@ -201,29 +229,11 @@ export class BackendService implements BackendClient {
       return false
     }
 
-    if (!response.ok) {
-      throw new BackendServiceError(
-        `The backend returned HTTP ${response.status}.`,
-        response.status,
-      )
-    }
-
-    let result: unknown
-    try {
-      result = await response.json()
-    } catch {
-      throw new BackendServiceError(
-        'The backend returned invalid JSON.',
-        response.status,
-      )
-    }
-
-    if (!isTokenValidationResult(result)) {
-      throw new BackendServiceError(
-        'The backend response did not contain a valid field.',
-        response.status,
-      )
-    }
+    const result = await this.parseJsonResponse(
+      response,
+      isTokenValidationResult,
+      'The backend response did not contain a valid field.',
+    )
 
     return result.valid
   }
@@ -239,31 +249,11 @@ export class BackendService implements BackendClient {
       body: JSON.stringify(requestBody),
     })
 
-    if (!response.ok) {
-      throw new BackendServiceError(
-        `The backend returned HTTP ${response.status}.`,
-        response.status,
-      )
-    }
-
-    let result: unknown
-    try {
-      result = await response.json()
-    } catch {
-      throw new BackendServiceError(
-        'The backend returned invalid JSON.',
-        response.status,
-      )
-    }
-
-    if (!isResponsesResult(result)) {
-      throw new BackendServiceError(
-        'The backend response did not contain a text field.',
-        response.status,
-      )
-    }
-
-    return result
+    return this.parseJsonResponse(
+      response,
+      isResponsesResult,
+      'The backend response did not contain a text field.',
+    )
   }
 
   async getUsage(): Promise<UsageResponse> {
@@ -273,6 +263,32 @@ export class BackendService implements BackendClient {
       },
     })
 
+    return this.parseJsonResponse(
+      response,
+      isUsageResponse,
+      'The backend response did not contain valid usage data.',
+    )
+  }
+
+  async getTools(): Promise<ToolsResponse> {
+    const response = await fetch(`${this.baseUrl}/api/tools`, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+    })
+
+    return this.parseJsonResponse(
+      response,
+      isToolsResponse,
+      'The backend response did not contain valid tool data.',
+    )
+  }
+
+  private async parseJsonResponse<T>(
+    response: Response,
+    isValid: (value: unknown) => value is T,
+    invalidResponseMessage: string,
+  ): Promise<T> {
     if (!response.ok) {
       throw new BackendServiceError(
         `The backend returned HTTP ${response.status}.`,
@@ -290,12 +306,13 @@ export class BackendService implements BackendClient {
       )
     }
 
-    if (!isUsageResponse(result)) {
+    if (!isValid(result)) {
       throw new BackendServiceError(
-        'The backend response did not contain valid usage data.',
+        invalidResponseMessage,
         response.status,
       )
     }
+
     return result
   }
 }

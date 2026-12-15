@@ -1,6 +1,7 @@
 import type {
   BackendClient,
   ResponsesResult,
+  ToolsResponse,
   UsageResponse,
 } from './BackendService'
 
@@ -85,5 +86,9 @@ export class BackendServiceMock implements BackendClient {
 
   async getUsage(): Promise<UsageResponse> {
     return MOCK_USAGE
+  }
+
+  async getTools(): Promise<ToolsResponse> {
+    return { tools: [] }
   }
 }

@@ -83,7 +83,7 @@ function App() {
 
           {hasToken && <UsagePanel backend={backendService} />}
           {hasToken && <WorkflowStepsPanel workflow={selectedWorkflow} />}
-          {hasToken && <ToolsPanel />}
+          {hasToken && <ToolsPanel backend={backendService} />}
         </aside>
 
         <section className="chat-main">
