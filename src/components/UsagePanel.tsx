@@ -5,6 +5,7 @@ import {
   type UsageData,
   type UsageError,
 } from '../services/BackendService'
+import CollapsiblePanel from './CollapsiblePanel'
 
 const USAGE_POLL_INTERVAL_MS = 60_000
 
@@ -124,24 +125,13 @@ function UsagePanel({ backend }: UsagePanelProps) {
   }, [backend])
 
   return (
-    <section aria-busy={isLoading} className="usage-panel" aria-labelledby="usage-heading">
-      <div className="usage-panel__header">
-        <h2 id="usage-heading">Usage</h2>
-        <button
-          aria-controls="usage-panel-content"
-          aria-expanded={isExpanded}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} Usage`}
-          className="panel-toggle"
-          onClick={() => setIsExpanded((expanded) => !expanded)}
-          type="button"
-        >
-          <span
-            aria-hidden="true"
-            className={`panel-toggle__icon${isExpanded ? ' panel-toggle__icon--expanded' : ''}`}
-          />
-        </button>
-      </div>
-      <div hidden={!isExpanded} id="usage-panel-content">
+    <CollapsiblePanel
+      ariaBusy={isLoading}
+      className="usage-panel"
+      expanded={isExpanded}
+      onExpandedChange={setIsExpanded}
+      title="Usage"
+    >
         {isLoading && (
           <p className="usage-panel__loading" role="status">
             Loading...
@@ -163,8 +153,7 @@ function UsagePanel({ backend }: UsagePanelProps) {
           </ul>
         )}
         <UsageErrorList errors={usageErrors} />
-      </div>
-    </section>
+    </CollapsiblePanel>
   )
 }
 

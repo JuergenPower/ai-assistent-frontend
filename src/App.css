@@ -108,15 +108,40 @@
   color: var(--lab-muted);
 }
 
-.access-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.collapsible-panel {
   padding: 14px 16px;
   border: 1px solid var(--lab-border);
   border-radius: var(--lab-radius-panel);
   background: var(--lab-surface);
   box-shadow: var(--lab-shadow);
+}
+
+.collapsible-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.collapsible-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.access-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.access-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.access-panel__content[hidden] {
+  display: none;
 }
 
 .access-panel--success {
@@ -135,18 +160,6 @@
 
 .access-panel--error .access-status {
   color: var(--lab-error);
-}
-
-.access-panel h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.access-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 
 .panel-toggle {
@@ -472,15 +485,6 @@
   cursor: not-allowed;
 }
 
-.usage-panel {
-  padding: 14px 16px;
-  border: 1px solid var(--lab-border);
-  border-radius: var(--lab-radius-panel);
-  background: var(--lab-surface);
-  box-shadow: var(--lab-shadow);
-}
-
-.usage-panel__header,
 .usage-item__header {
   display: flex;
   align-items: flex-start;
@@ -488,16 +492,6 @@
   gap: 16px;
 }
 
-.usage-panel__header {
-  align-items: center;
-}
-
-.usage-panel h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.usage-panel__header p,
 .usage-item__header p,
 .usage-item__period,
 .usage-item__unlimited,
@@ -573,26 +567,6 @@
 
 .usage-errors p {
   margin: 4px 0 0;
-}
-
-.workflow-panel {
-  padding: 14px 16px;
-  border: 1px solid var(--lab-border);
-  border-radius: var(--lab-radius-panel);
-  background: var(--lab-surface);
-  box-shadow: var(--lab-shadow);
-}
-
-.workflow-panel h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.workflow-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
 
 .workflow-panel__description,

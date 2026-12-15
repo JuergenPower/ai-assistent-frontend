@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import CollapsiblePanel from './CollapsiblePanel'
 
 type AccessPanelProps = {
   hasToken: boolean
@@ -52,31 +53,13 @@ function AccessPanel({ hasToken, onAuthenticate }: AccessPanelProps) {
   }
 
   return (
-    <section
+    <CollapsiblePanel
       className={`access-panel${authenticationStatus === 'success' || authenticationStatus === 'error' ? ` access-panel--${authenticationStatus}` : ''}`}
-      aria-labelledby="access-heading"
+      contentClassName="access-panel__content"
+      expanded={isAccessOpen}
+      onExpandedChange={setIsAccessOpen}
+      title="Backend access"
     >
-      <div className="access-header">
-        <h2 id="access-heading">Backend access</h2>
-        <button
-          aria-controls="access-panel-content"
-          aria-expanded={isAccessOpen}
-          aria-label={`${isAccessOpen ? 'Collapse' : 'Expand'} Backend access`}
-          className="panel-toggle"
-          onClick={() => setIsAccessOpen((isOpen) => !isOpen)}
-          type="button"
-        >
-          <span
-            aria-hidden="true"
-            className={`panel-toggle__icon${isAccessOpen ? ' panel-toggle__icon--expanded' : ''}`}
-          />
-        </button>
-      </div>
-      <div
-        className="access-panel__content"
-        hidden={!isAccessOpen}
-        id="access-panel-content"
-      >
         <p className="access-status" role="status">
           {authenticationStatus === 'pending'
             ? 'Validating token...'
@@ -118,8 +101,7 @@ function AccessPanel({ hasToken, onAuthenticate }: AccessPanelProps) {
             </p>
           )}
         </form>
-      </div>
-    </section>
+    </CollapsiblePanel>
   )
 }
 

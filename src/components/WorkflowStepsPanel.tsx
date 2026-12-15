@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { WorkflowStep } from '../services/BackendService'
+import CollapsiblePanel from './CollapsiblePanel'
 
 type WorkflowStepsPanelProps = {
   workflow: WorkflowStep[] | null
@@ -9,27 +10,12 @@ function WorkflowStepsPanel({ workflow }: WorkflowStepsPanelProps) {
   const [isExpanded, setIsExpanded] = useState(true)
 
   return (
-    <section
-      aria-labelledby="workflow-steps-heading"
+    <CollapsiblePanel
       className="workflow-panel"
+      expanded={isExpanded}
+      onExpandedChange={setIsExpanded}
+      title="Agent steps"
     >
-      <div className="workflow-panel__header">
-        <h2 id="workflow-steps-heading">Agent steps</h2>
-        <button
-          aria-controls="workflow-steps-content"
-          aria-expanded={isExpanded}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} Agent steps`}
-          className="panel-toggle"
-          onClick={() => setIsExpanded((expanded) => !expanded)}
-          type="button"
-        >
-          <span
-            aria-hidden="true"
-            className={`panel-toggle__icon${isExpanded ? ' panel-toggle__icon--expanded' : ''}`}
-          />
-        </button>
-      </div>
-      <div hidden={!isExpanded} id="workflow-steps-content">
         <p className="workflow-panel__description">
           Workflow for the selected answer.
         </p>
@@ -54,8 +40,7 @@ function WorkflowStepsPanel({ workflow }: WorkflowStepsPanelProps) {
             ))}
           </ol>
         )}
-      </div>
-    </section>
+    </CollapsiblePanel>
   )
 }
 

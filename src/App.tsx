@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AccessPanel from './components/AccessPanel'
 import ChatPanel from './components/ChatPanel'
+import ToolsPanel from './components/ToolsPanel'
 import UsagePanel from './components/UsagePanel'
 import WorkflowStepsPanel from './components/WorkflowStepsPanel'
 import { BackendService, type BackendClient } from './services/BackendService'
@@ -82,6 +83,7 @@ function App() {
 
           {hasToken && <UsagePanel backend={backendService} />}
           {hasToken && <WorkflowStepsPanel workflow={selectedWorkflow} />}
+          {hasToken && <ToolsPanel />}
         </aside>
 
         <section className="chat-main">
