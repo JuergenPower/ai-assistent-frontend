@@ -80,7 +80,7 @@ function UsagePanel({ backend }: UsagePanelProps) {
   const [usageErrors, setUsageErrors] = useState<UsageError[]>([])
   const [requestError, setRequestError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(false)
 
   useEffect(() => {
     let componentStillInDOM = true

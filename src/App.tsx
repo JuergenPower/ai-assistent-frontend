@@ -40,7 +40,6 @@ function App() {
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowStep[] | null>(
     null,
   )
-
   async function handleAuthenticate(newToken: string): Promise<boolean> {
     setHasToken(false)
     backendService.setToken('')
