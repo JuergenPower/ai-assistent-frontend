@@ -23,16 +23,27 @@ Copy-Item .env.example .env.local
 ```
 
 The example configuration uses a mock backend, so the chat can be tried without
-the API running. To call the real backend, set `VITE_BACKEND_MODE=real` and set
+the API running. The mock accepts any username and password that meet the form
+length limits and stores only the username in this tab's session storage; it
+does not authenticate against a server. To call the real backend, set `VITE_BACKEND_MODE=real` and set
 `VITE_API_BASE_URL` in `.env.local` to its origin, for example
 `http://127.0.0.1:8000`. These values are included in the frontend build and
 must not contain secrets.
+
+## Authentication
+
+Sign in with a username (1–100 characters) and password (8–32 characters).
+The backend sets an HttpOnly session cookie; the frontend restores the session
+after a reload and keeps its CSRF token in memory for state-changing requests.
+Signing out invalidates the session. A missing or expired session requires
+signing in again.
 
 ## Available scripts
 
 - `npm run dev` starts the local development server.
 - `npm run build` runs the TypeScript project checks and creates a production build in `dist/`.
 - `npm run lint` checks the source with Oxlint.
+- `npm test` runs the backend-client tests with Node.js 22.6 or later.
 - `npm run preview` serves the production build locally.
 
 ## Container image

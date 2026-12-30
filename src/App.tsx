@@ -4,56 +4,22 @@ import ChatPanel from './components/ChatPanel'
 import ToolsPanel from './components/ToolsPanel'
 import UsagePanel from './components/UsagePanel'
 import WorkflowStepsPanel from './components/WorkflowStepsPanel'
-import { BackendService, type BackendClient } from './services/BackendService'
+import { useBackendSession } from './hooks/useBackendSession'
 import type { WorkflowStep } from './services/BackendService'
-import { BackendServiceMock } from './services/BackendServiceMock'
 import './App.css'
 
-const TOKEN_STORAGE_KEY = 'ai-investigation-assistant:backend-token'
-
-function createBackendClient(token: string): BackendClient {
-  const backendMode = import.meta.env.VITE_BACKEND_MODE ?? 'mock'
-
-  if (backendMode === 'mock') {
-    return new BackendServiceMock(token)
-  }
-
-  if (backendMode === 'real') {
-    const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(
-      /\/+$/,
-      '',
-    )
-    return new BackendService(baseUrl, token)
-  }
-
-  throw new Error(`Unknown backend mode: ${backendMode}`)
-}
-
 function App() {
-  const [backendService] = useState(
-    () => {
-      const token = sessionStorage.getItem(TOKEN_STORAGE_KEY) ?? ''
-      return createBackendClient(token)
-    },
-  )
-  const [hasToken, setHasToken] = useState(() => backendService.hasToken)
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowStep[] | null>(
     null,
   )
-  async function handleAuthenticate(newToken: string): Promise<boolean> {
-    setHasToken(false)
-    backendService.setToken('')
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY)
+  const { backend, session, login, logout, retrySessionCheck } =
+    useBackendSession(() => setSelectedWorkflow(null))
+  const isAuthenticated =
+    session.status === 'ready' && session.username !== null
 
-    const isValid = await backendService.validateToken(newToken)
-    if (!isValid) {
-      return false
-    }
-
-    backendService.setToken(newToken)
-    sessionStorage.setItem(TOKEN_STORAGE_KEY, newToken)
-    setHasToken(true)
-    return true
+  async function handleLogout(): Promise<void> {
+    await logout()
+    setSelectedWorkflow(null)
   }
 
   return (
@@ -74,21 +40,39 @@ function App() {
               />
             </h1>
           </header>
+          {/* Access panel area */}
+          {session.status === 'checking' ? (
+            <p className="access-status" role="status">
+              Checking session...
+            </p>
+          ) : session.status === 'error' ? (
+            <div className="access-panel">
+              <p className="access-error" role="alert">{session.message}</p>
+              <button onClick={retrySessionCheck} type="button">Retry</button>
+            </div>
+          ) : (
+            <AccessPanel
+              key={session.username ?? 'signed-out'}
+              username={session.username}
+              message={session.message}
+              onLogin={login}
+              onLogout={handleLogout}
+            />
+          )}
 
-          <AccessPanel
-            hasToken={hasToken}
-            onAuthenticate={handleAuthenticate}
-          />
-
-          {hasToken && <UsagePanel backend={backendService} />}
-          {hasToken && <WorkflowStepsPanel workflow={selectedWorkflow} />}
-          {hasToken && <ToolsPanel backend={backendService} />}
+          {isAuthenticated && (
+            <>
+              <UsagePanel backend={backend} />
+              <WorkflowStepsPanel workflow={selectedWorkflow} />
+              <ToolsPanel backend={backend} />
+            </>
+          )}
         </aside>
 
         <section className="chat-main">
-          {hasToken ? (
+          {isAuthenticated ? (
             <ChatPanel
-              backend={backendService}
+              backend={backend}
               onWorkflowSelect={setSelectedWorkflow}
             />
           ) : (

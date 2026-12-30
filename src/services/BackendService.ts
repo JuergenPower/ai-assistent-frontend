@@ -54,16 +54,17 @@ export type ToolsResponse = {
 }
 
 export interface BackendClient {
-  setToken(token: string): void
-  readonly hasToken: boolean
-  validateToken(token: string): Promise<boolean>
+  login(username: string, password: string): Promise<string>
+  getSession(): Promise<string | null>
+  logout(): Promise<void>
   createResponse(messages: ResponseMessage[]): Promise<ResponsesResult>
   getUsage(): Promise<UsageResponse>
   getTools(): Promise<ToolsResponse>
 }
 
-type TokenValidationResult = {
-  valid: boolean
+type Session = {
+  username: string
+  csrf_token: string
 }
 
 type ResponsesRequest = {
@@ -105,14 +106,16 @@ function isWorkflowStep(value: unknown): value is WorkflowStep {
   )
 }
 
-function isTokenValidationResult(
-  value: unknown,
-): value is TokenValidationResult {
+function isSession(value: unknown): value is Session {
   return (
     typeof value === 'object' &&
     value !== null &&
-    'valid' in value &&
-    typeof value.valid === 'boolean'
+    'username' in value &&
+    typeof value.username === 'string' &&
+    value.username.length > 0 &&
+    'csrf_token' in value &&
+    typeof value.csrf_token === 'string' &&
+    value.csrf_token.length > 0
   )
 }
 
@@ -203,47 +206,81 @@ function isToolsResponse(value: unknown): value is ToolsResponse {
 
 export class BackendService implements BackendClient {
   private readonly baseUrl: string
-  private token: string
+  private readonly onSessionExpired: () => void
+  private session: Session | null = null
+  private sessionVersion = 0
 
-  constructor(baseUrl: string, token: string) {
+  constructor(baseUrl: string, onSessionExpired: () => void) {
     this.baseUrl = baseUrl
-    this.token = token
+    this.onSessionExpired = onSessionExpired
   }
 
-  setToken(token: string): void {
-    this.token = token
+  private setSession(session: Session | null): void {
+    this.session = session
+    this.sessionVersion += 1
   }
 
-  get hasToken(): boolean {
-    return this.token.length > 0
+  async login(username: string, password: string): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    })
+    const session = await this.parseJsonResponse(
+      response,
+      isSession,
+      'The backend response did not contain valid session data.',
+    )
+    this.setSession(session)
+    return session.username
   }
 
-  async validateToken(token: string): Promise<boolean> {
-    const response = await fetch(`${this.baseUrl}/api/auth/validate`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  async getSession(): Promise<string | null> {
+    const version = this.sessionVersion
+    const response = await fetch(`${this.baseUrl}/api/auth/me`, {
+      credentials: 'include',
     })
 
-    if (response.status === 401 || response.status === 403) {
-      return false
+    if (response.status === 401) {
+      if (version === this.sessionVersion) {
+        this.setSession(null)
+      }
+      return null
     }
 
-    const result = await this.parseJsonResponse(
+    const session = await this.parseJsonResponse(
       response,
-      isTokenValidationResult,
-      'The backend response did not contain a valid field.',
+      isSession,
+      'The backend response did not contain valid session data.',
     )
+    if (version === this.sessionVersion) {
+      this.setSession(session)
+    }
+    return session.username
+  }
 
-    return result.valid
+  async logout(): Promise<void> {
+    const version = this.sessionVersion
+    const response = await this.authenticatedFetch('/api/auth/logout', {
+      method: 'POST',
+    })
+    if (response.status !== 401 && !response.ok) {
+      throw new BackendServiceError(
+        `The backend returned HTTP ${response.status}.`,
+        response.status,
+      )
+    }
+    if (version === this.sessionVersion) {
+      this.setSession(null)
+    }
   }
 
   async createResponse(messages: ResponseMessage[]): Promise<ResponsesResult> {
     const requestBody: ResponsesRequest = { messages }
-    const response = await fetch(`${this.baseUrl}/api/responses`, {
+    const response = await this.authenticatedFetch('/api/responses', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${this.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(requestBody),
@@ -257,11 +294,7 @@ export class BackendService implements BackendClient {
   }
 
   async getUsage(): Promise<UsageResponse> {
-    const response = await fetch(`${this.baseUrl}/api/usage`, {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      },
-    })
+    const response = await this.authenticatedFetch('/api/usage')
 
     return this.parseJsonResponse(
       response,
@@ -271,17 +304,38 @@ export class BackendService implements BackendClient {
   }
 
   async getTools(): Promise<ToolsResponse> {
-    const response = await fetch(`${this.baseUrl}/api/tools`, {
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-      },
-    })
+    const response = await this.authenticatedFetch('/api/tools')
 
     return this.parseJsonResponse(
       response,
       isToolsResponse,
       'The backend response did not contain valid tool data.',
     )
+  }
+
+  private async authenticatedFetch(
+    path: string,
+    options: RequestInit = {},
+  ): Promise<Response> {
+    if (this.session === null) {
+      throw new BackendServiceError('Your session has expired. Please sign in again.', 401)
+    }
+
+    const version = this.sessionVersion
+    const headers = new Headers(options.headers)
+    if (options.method && options.method !== 'GET' && options.method !== 'HEAD') {
+      headers.set('X-CSRF-Token', this.session.csrf_token)
+    }
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      ...options,
+      headers,
+      credentials: 'include',
+    })
+    if (response.status === 401 && version === this.sessionVersion) {
+      this.setSession(null)
+      this.onSessionExpired()
+    }
+    return response
   }
 
   private async parseJsonResponse<T>(

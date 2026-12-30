@@ -43,22 +43,17 @@ const MOCK_USAGE: UsageResponse = {
 }
 
 export class BackendServiceMock implements BackendClient {
-  private token: string
-
-  constructor(token: string) {
-    this.token = token
+  async login(username: string, _password: string): Promise<string> {
+    sessionStorage.setItem('applied-ai-lab:mock-username', username)
+    return username
   }
 
-  setToken(token: string): void {
-    this.token = token
+  async getSession(): Promise<string | null> {
+    return sessionStorage.getItem('applied-ai-lab:mock-username')
   }
 
-  get hasToken(): boolean {
-    return this.token.length > 0
-  }
-
-  async validateToken(token: string): Promise<boolean> {
-    return token.length > 0
+  async logout(): Promise<void> {
+    sessionStorage.removeItem('applied-ai-lab:mock-username')
   }
 
   async createResponse(): Promise<ResponsesResult> {

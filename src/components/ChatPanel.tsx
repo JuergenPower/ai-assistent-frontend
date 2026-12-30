@@ -23,6 +23,12 @@ function ChatPanel({ backend, onWorkflowSelect }: ChatPanelProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const messagesContainerRef = useRef<HTMLOListElement>(null)
+  const isMounted = useRef(false)
+
+  useEffect(() => {
+    isMounted.current = true
+    return () => { isMounted.current = false }
+  }, [])
 
   useEffect(() => {
     const messagesContainer = messagesContainerRef.current
@@ -59,6 +65,9 @@ function ChatPanel({ backend, onWorkflowSelect }: ChatPanelProps) {
 
     try {
       const response = await backend.createResponse(conversation)
+      if (!isMounted.current) {
+        return
+      }
       onWorkflowSelect(response.workflow)
       setMessages((currentMessages) => [
         ...currentMessages,

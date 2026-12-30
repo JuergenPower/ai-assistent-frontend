@@ -215,7 +215,7 @@
   font-size: 0.9rem;
 }
 
-.token-form label,
+.access-form label,
 .chat-form label {
   display: block;
   margin-bottom: 5px;
@@ -223,14 +223,16 @@
   font-weight: 600;
 }
 
-.token-form__controls {
+.access-form {
   display: grid;
-  grid-template-columns: 1fr auto;
   gap: var(--space-2);
-  align-items: end;
 }
 
-.token-form input {
+.access-form label {
+  margin-bottom: 0;
+}
+
+.access-form input {
   width: 100%;
   min-height: 38px;
   padding: 8px 10px;
@@ -450,8 +452,8 @@
   font: inherit;
 }
 
-.token-form input:focus-visible,
-.token-form button:focus-visible,
+.access-form input:focus-visible,
+.access-form button:focus-visible,
 .panel-toggle:focus-visible,
 .chat-form textarea:focus-visible,
 .chat-form button:focus-visible {
@@ -459,7 +461,7 @@
   outline-offset: 2px;
 }
 
-.token-form button,
+.access-form button,
 .chat-form button {
   min-height: 38px;
   padding: 0 14px;
@@ -473,12 +475,12 @@
   transition: background-color 140ms ease;
 }
 
-.token-form button:not(:disabled):hover,
+.access-form button:not(:disabled):hover,
 .chat-form button:not(:disabled):hover {
   background: var(--lab-accent-hover);
 }
 
-.token-form button:disabled,
+.access-form button:disabled,
 .chat-form button:disabled {
   background: var(--lab-disabled);
   color: var(--lab-disabled-text);
@@ -752,11 +754,7 @@
     grid-template-columns: 1fr;
   }
 
-  .token-form__controls {
-    grid-template-columns: 1fr;
-  }
-
-  .token-form button,
+  .access-form button,
   .chat-form button {
     justify-self: end;
   }
