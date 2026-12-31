@@ -2,6 +2,12 @@ import { useState, type SubmitEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BackendServiceError } from '../services/BackendService'
 import { useAuth } from '../contexts/auth'
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+} from '../config/settings'
 
 function getReturnPath(state: unknown): string {
   if (
@@ -54,12 +60,22 @@ function LoginPage() {
       setErrorMessage('Enter your username and password.')
       return
     }
-    if (Array.from(username).length < 1 || Array.from(username).length > 100) {
-      setErrorMessage('The username must contain 1 to 100 characters.')
+    if (
+      Array.from(username).length < USERNAME_MIN_LENGTH ||
+      Array.from(username).length > USERNAME_MAX_LENGTH
+    ) {
+      setErrorMessage(
+        `The username must contain ${USERNAME_MIN_LENGTH} to ${USERNAME_MAX_LENGTH} characters.`,
+      )
       return
     }
-    if (Array.from(password).length < 8 || Array.from(password).length > 32) {
-      setErrorMessage('The password must contain 8 to 32 characters.')
+    if (
+      Array.from(password).length < PASSWORD_MIN_LENGTH ||
+      Array.from(password).length > PASSWORD_MAX_LENGTH
+    ) {
+      setErrorMessage(
+        `The password must contain ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} characters.`,
+      )
       return
     }
 
@@ -93,9 +109,24 @@ function LoginPage() {
         {authState.message && <p className="access-status" role="status">{authState.message}</p>}
         <form className="access-form" onSubmit={handleSubmit}>
           <label htmlFor="username">Username</label>
-          <input autoComplete="username" id="username" name="username" required />
+          <input
+            autoComplete="username"
+            id="username"
+            maxLength={USERNAME_MAX_LENGTH}
+            minLength={USERNAME_MIN_LENGTH}
+            name="username"
+            required
+          />
           <label htmlFor="password">Password</label>
-          <input autoComplete="current-password" id="password" name="password" type="password" required />
+          <input
+            autoComplete="current-password"
+            id="password"
+            maxLength={PASSWORD_MAX_LENGTH}
+            minLength={PASSWORD_MIN_LENGTH}
+            name="password"
+            required
+            type="password"
+          />
           <button disabled={isPending} type="submit">
             {isPending ? 'Signing in...' : 'Sign in'}
           </button>

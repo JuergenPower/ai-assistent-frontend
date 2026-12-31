@@ -2,6 +2,12 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { BackendServiceError, type ManagedUser } from '../services/BackendService'
 import { useAuth } from '../contexts/auth'
 import { useBackend } from '../contexts/backend'
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+} from '../config/settings'
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof BackendServiceError ? error.message : fallback
@@ -60,12 +66,22 @@ function UserManagementPage() {
       setActionError('Enter a username and password.')
       return
     }
-    if (Array.from(username).length < 1 || Array.from(username).length > 100) {
-      setActionError('The username must contain 1 to 100 characters.')
+    if (
+      Array.from(username).length < USERNAME_MIN_LENGTH ||
+      Array.from(username).length > USERNAME_MAX_LENGTH
+    ) {
+      setActionError(
+        `The username must contain ${USERNAME_MIN_LENGTH} to ${USERNAME_MAX_LENGTH} characters.`,
+      )
       return
     }
-    if (Array.from(password).length < 8 || Array.from(password).length > 32) {
-      setActionError('The password must contain 8 to 32 characters.')
+    if (
+      Array.from(password).length < PASSWORD_MIN_LENGTH ||
+      Array.from(password).length > PASSWORD_MAX_LENGTH
+    ) {
+      setActionError(
+        `The password must contain ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} characters.`,
+      )
       return
     }
 
@@ -182,8 +198,8 @@ function UserManagementPage() {
           <input
             autoComplete="off"
             id="new-username"
-            maxLength={100}
-            minLength={1}
+            maxLength={USERNAME_MAX_LENGTH}
+            minLength={USERNAME_MIN_LENGTH}
             name="username"
             required
           />
@@ -191,8 +207,8 @@ function UserManagementPage() {
           <input
             autoComplete="new-password"
             id="new-password"
-            maxLength={32}
-            minLength={8}
+            maxLength={PASSWORD_MAX_LENGTH}
+            minLength={PASSWORD_MIN_LENGTH}
             name="password"
             required
             type="password"
