@@ -25,8 +25,9 @@ Copy-Item .env.example .env.local
 The example configuration uses a mock backend, so the app can be tried without
 the API running. The mock accepts any username and password that meet the form
 length limits and stores only the username in this tab's session storage. Sign
-in as `admin` in mock mode to see the admin-only navigation. The mock does not
-authenticate against a server. To call the real backend, set `VITE_BACKEND_MODE=real` and set
+in as `admin` in mock mode to see the admin-only navigation. Mock user-management
+changes last only until the page reloads. The mock does not authenticate
+against a server. To call the real backend, set `VITE_BACKEND_MODE=real` and set
 `VITE_API_BASE_URL` in `.env.local` to its origin, for example
 `http://127.0.0.1:8000`. These values are included in the frontend build and
 must not contain secrets.
@@ -44,6 +45,12 @@ signing in again.
 - `/login` is the public login page.
 - `/chat` and `/briefings` require a valid session.
 - `/admin/users` requires a valid session and admin rights.
+
+The admin user page calls `GET` and `POST /api/users` and
+`DELETE /api/users/{user_id}`. New accounts are regular users unless the
+administrator checkbox is selected. The backend must enforce administrator
+access and prevent self-deletion; the frontend also disables the delete action
+for the current user.
 
 
 ## Available scripts

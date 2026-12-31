@@ -128,3 +128,70 @@ test('a rejected login does not notify listeners that an existing session expire
   await assert.rejects(service.login('alice', 'wrong-password'), (error) => error.status === 401)
   assert.equal(expired, 0)
 })
+
+test('user management requests use the admin API and CSRF token for mutations', async () => {
+  const calls = []
+  const user = {
+    id: 8,
+    username: 'new-admin',
+    is_active: true,
+    is_admin: true,
+    created_at: '2026-12-31T12:00:00Z',
+  }
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options })
+    if (url.endsWith('/login')) {
+      return jsonResponse({ username: 'admin', is_admin: true, csrf_token: 'csrf-value' })
+    }
+    if (options.method === 'POST') {
+      return jsonResponse(user, 201)
+    }
+    if (options.method === 'DELETE') {
+      return new Response(null, { status: 204 })
+    }
+    return jsonResponse([user])
+  }
+  const service = new BackendService('')
+  await service.login('admin', 'password')
+
+  assert.deepEqual(await service.listUsers(), [user])
+  assert.deepEqual(await service.createUser({
+    username: 'new-admin',
+    password: 'password',
+    is_admin: true,
+  }), user)
+  await service.deleteUser(user.id)
+
+  assert.equal(calls[1].url, '/api/users')
+  assert.equal(calls[1].options.headers.has('X-CSRF-Token'), false)
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    username: 'new-admin',
+    password: 'password',
+    is_admin: true,
+  })
+  assert.equal(calls[2].options.headers.get('X-CSRF-Token'), 'csrf-value')
+  assert.equal(calls[3].url, '/api/users/8')
+  assert.equal(calls[3].options.headers.get('X-CSRF-Token'), 'csrf-value')
+})
+
+test('user management validates backend responses and surfaces API error details', async () => {
+  globalThis.fetch = async (url, options) => {
+    if (url.endsWith('/login')) {
+      return jsonResponse({ username: 'admin', is_admin: true, csrf_token: 'csrf-value' })
+    }
+    if (options.method === 'POST') {
+      return jsonResponse({ detail: 'A user with this username already exists.' }, 409)
+    }
+    return jsonResponse([{ id: 'invalid' }])
+  }
+  const service = new BackendService('')
+  await service.login('admin', 'password')
+
+  await assert.rejects(service.listUsers(), /valid user list/)
+  await assert.rejects(
+    service.createUser({ username: 'duplicate', password: 'password', is_admin: true }),
+    (error) => error instanceof BackendServiceError &&
+      error.status === 409 &&
+      error.message === 'A user with this username already exists.',
+  )
+})

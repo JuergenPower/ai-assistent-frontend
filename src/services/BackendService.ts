@@ -58,11 +58,26 @@ export type AuthenticatedUser = {
   is_admin: boolean
 }
 
+export type ManagedUser = AuthenticatedUser & {
+  id: number
+  is_active: boolean
+  created_at: string
+}
+
+export type CreateUserRequest = {
+  username: string
+  password: string
+  is_admin: boolean
+}
+
 export interface BackendClient {
   subscribeToSessionExpired(listener: () => void): () => void
   login(username: string, password: string): Promise<AuthenticatedUser>
   getSession(): Promise<AuthenticatedUser | null>
   logout(): Promise<void>
+  listUsers(): Promise<ManagedUser[]>
+  createUser(user: CreateUserRequest): Promise<ManagedUser>
+  deleteUser(userId: number): Promise<void>
   createResponse(messages: ResponseMessage[]): Promise<ResponsesResult>
   getUsage(): Promise<UsageResponse>
   getTools(): Promise<ToolsResponse>
@@ -124,6 +139,41 @@ function isSession(value: unknown): value is Session {
     typeof value.csrf_token === 'string' &&
     value.csrf_token.length > 0
   )
+}
+
+function isManagedUser(value: unknown): value is ManagedUser {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'number' &&
+    Number.isSafeInteger(value.id) &&
+    value.id > 0 &&
+    typeof value.username === 'string' &&
+    value.username.length > 0 &&
+    typeof value.is_active === 'boolean' &&
+    typeof value.is_admin === 'boolean' &&
+    typeof value.created_at === 'string' &&
+    Number.isFinite(Date.parse(value.created_at))
+  )
+}
+
+function isManagedUserList(value: unknown): value is ManagedUser[] {
+  return Array.isArray(value) && value.every(isManagedUser)
+}
+
+function getErrorDetail(value: unknown): string | null {
+  if (!isRecord(value) || !('detail' in value)) {
+    return null
+  }
+  if (typeof value.detail === 'string') {
+    return value.detail
+  }
+  if (Array.isArray(value.detail)) {
+    const messages = value.detail.flatMap((item) =>
+      isRecord(item) && typeof item.msg === 'string' ? [item.msg] : [],
+    )
+    return messages.length > 0 ? messages.join(' ') : null
+  }
+  return null
 }
 
 function isBillingPeriod(value: unknown): value is BillingPeriod {
@@ -289,6 +339,37 @@ export class BackendService implements BackendClient {
     }
   }
 
+  async listUsers(): Promise<ManagedUser[]> {
+    const response = await this.authenticatedFetch('/api/users')
+    return this.parseJsonResponse(
+      response,
+      isManagedUserList,
+      'The backend response did not contain a valid user list.',
+    )
+  }
+
+  async createUser(user: CreateUserRequest): Promise<ManagedUser> {
+    const response = await this.authenticatedFetch('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(user),
+    })
+    return this.parseJsonResponse(
+      response,
+      isManagedUser,
+      'The backend response did not contain valid user data.',
+    )
+  }
+
+  async deleteUser(userId: number): Promise<void> {
+    const response = await this.authenticatedFetch(`/api/users/${userId}`, {
+      method: 'DELETE',
+    })
+    if (!response.ok) {
+      throw await this.createResponseError(response)
+    }
+  }
+
   async createResponse(messages: ResponseMessage[]): Promise<ResponsesResult> {
     const requestBody: ResponsesRequest = { messages }
     const response = await this.authenticatedFetch('/api/responses', {
@@ -357,10 +438,7 @@ export class BackendService implements BackendClient {
     invalidResponseMessage: string,
   ): Promise<T> {
     if (!response.ok) {
-      throw new BackendServiceError(
-        `The backend returned HTTP ${response.status}.`,
-        response.status,
-      )
+      throw await this.createResponseError(response)
     }
 
     let result: unknown
@@ -381,5 +459,19 @@ export class BackendService implements BackendClient {
     }
 
     return result
+  }
+
+  private async createResponseError(response: Response): Promise<BackendServiceError> {
+    let message = `The backend returned HTTP ${response.status}.`
+    try {
+      const body: unknown = await response.json()
+      const detail = getErrorDetail(body)
+      if (detail !== null) {
+        message = detail
+      }
+    } catch {
+      // Keep the HTTP status message when the error body is empty or invalid.
+    }
+    return new BackendServiceError(message, response.status)
   }
 }

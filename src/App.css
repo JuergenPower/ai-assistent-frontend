@@ -194,6 +194,132 @@
   margin-top: 0;
 }
 
+.user-management-page {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow: auto;
+}
+
+.user-management-page > h2,
+.user-management-section h3 {
+  margin: 0;
+}
+
+.user-management-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--lab-radius-panel);
+  background: var(--lab-surface);
+}
+
+.user-management-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.user-management-section__header button,
+.user-table button,
+.user-create-form button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--lab-radius-control);
+  background: var(--lab-accent);
+  color: var(--lab-accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-table button {
+  background: var(--lab-error-border);
+  color: var(--lab-text);
+}
+
+.user-management-section button:disabled {
+  background: var(--lab-disabled);
+  color: var(--lab-disabled-text);
+  cursor: not-allowed;
+}
+
+.user-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.user-table th,
+.user-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--lab-border-subtle);
+  white-space: nowrap;
+}
+
+.user-table thead th {
+  color: var(--lab-muted);
+  font-size: 0.82rem;
+}
+
+.user-create-form {
+  display: grid;
+  max-width: 440px;
+  gap: var(--space-2);
+}
+
+.user-create-form label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.user-create-form input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--lab-border-strong);
+  border-radius: var(--lab-radius-control);
+  background: var(--lab-surface-inset);
+  color: var(--lab-text);
+  font: inherit;
+}
+
+.user-create-admin-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.user-create-admin-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lab-accent);
+}
+
+.user-create-form input:focus-visible,
+.user-create-form button:focus-visible,
+.user-management-section__header button:focus-visible,
+.user-table button:focus-visible {
+  outline: 3px solid var(--lab-highlight);
+  outline-offset: 2px;
+}
+
+.user-management-error {
+  color: var(--lab-error);
+}
+
 .chat-layout {
   display: grid;
   grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
