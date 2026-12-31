@@ -1,4 +1,5 @@
 import type {
+  AuthenticatedUser,
   BackendClient,
   ResponsesResult,
   ToolsResponse,
@@ -43,13 +44,18 @@ const MOCK_USAGE: UsageResponse = {
 }
 
 export class BackendServiceMock implements BackendClient {
-  async login(username: string, _password: string): Promise<string> {
-    sessionStorage.setItem('applied-ai-lab:mock-username', username)
-    return username
+  subscribeToSessionExpired(): () => void {
+    return () => {}
   }
 
-  async getSession(): Promise<string | null> {
-    return sessionStorage.getItem('applied-ai-lab:mock-username')
+  async login(username: string, _password: string): Promise<AuthenticatedUser> {
+    sessionStorage.setItem('applied-ai-lab:mock-username', username)
+    return this.createUser(username)
+  }
+
+  async getSession(): Promise<AuthenticatedUser | null> {
+    const username = sessionStorage.getItem('applied-ai-lab:mock-username')
+    return username === null ? null : this.createUser(username)
   }
 
   async logout(): Promise<void> {
@@ -85,5 +91,9 @@ export class BackendServiceMock implements BackendClient {
 
   async getTools(): Promise<ToolsResponse> {
     return { tools: [] }
+  }
+
+  private createUser(username: string): AuthenticatedUser {
+    return { username, is_admin: username === 'admin' }
   }
 }

@@ -22,10 +22,11 @@ On Windows, copy the example configuration before starting the dev server:
 Copy-Item .env.example .env.local
 ```
 
-The example configuration uses a mock backend, so the chat can be tried without
+The example configuration uses a mock backend, so the app can be tried without
 the API running. The mock accepts any username and password that meet the form
-length limits and stores only the username in this tab's session storage; it
-does not authenticate against a server. To call the real backend, set `VITE_BACKEND_MODE=real` and set
+length limits and stores only the username in this tab's session storage. Sign
+in as `admin` in mock mode to see the admin-only navigation. The mock does not
+authenticate against a server. To call the real backend, set `VITE_BACKEND_MODE=real` and set
 `VITE_API_BASE_URL` in `.env.local` to its origin, for example
 `http://127.0.0.1:8000`. These values are included in the frontend build and
 must not contain secrets.
@@ -37,6 +38,13 @@ The backend sets an HttpOnly session cookie; the frontend restores the session
 after a reload and keeps its CSRF token in memory for state-changing requests.
 Signing out invalidates the session. A missing or expired session requires
 signing in again.
+
+## Pages and authorization
+
+- `/login` is the public login page.
+- `/chat` and `/briefings` require a valid session.
+- `/admin/users` requires a valid session and admin rights.
+
 
 ## Available scripts
 
@@ -58,8 +66,13 @@ to the backend service.
 ## Project structure
 
 - `src/main.tsx` creates the React root and renders the application.
-- `src/App.tsx` contains the root UI component.
-- `src/components/` contains the access and chat UI components.
+- `src/App.tsx` defines the application routes.
+- `src/contexts/BackendProvider.tsx` creates and shares the backend client.
+- `src/contexts/AuthProvider.tsx` restores and manages the authenticated session;
+  `src/contexts/auth.ts` defines the auth context and its `useAuth` hook.
+- `src/layouts/` and `src/pages/` contain the shared signed-in layout and route
+  pages.
+- `src/components/` contains the chat UI, reusable panels, and route guards.
 - `src/services/BackendService.ts` encapsulates requests to the backend.
 - `src/services/BackendServiceMock.ts` provides a local mock implementation.
 - `Dockerfile` builds and packages the production frontend.

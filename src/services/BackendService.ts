@@ -53,17 +53,22 @@ export type ToolsResponse = {
   tools: AgentToolInfo[]
 }
 
+export type AuthenticatedUser = {
+  username: string
+  is_admin: boolean
+}
+
 export interface BackendClient {
-  login(username: string, password: string): Promise<string>
-  getSession(): Promise<string | null>
+  subscribeToSessionExpired(listener: () => void): () => void
+  login(username: string, password: string): Promise<AuthenticatedUser>
+  getSession(): Promise<AuthenticatedUser | null>
   logout(): Promise<void>
   createResponse(messages: ResponseMessage[]): Promise<ResponsesResult>
   getUsage(): Promise<UsageResponse>
   getTools(): Promise<ToolsResponse>
 }
 
-type Session = {
-  username: string
+type Session = AuthenticatedUser & {
   csrf_token: string
 }
 
@@ -113,6 +118,8 @@ function isSession(value: unknown): value is Session {
     'username' in value &&
     typeof value.username === 'string' &&
     value.username.length > 0 &&
+    'is_admin' in value &&
+    typeof value.is_admin === 'boolean' &&
     'csrf_token' in value &&
     typeof value.csrf_token === 'string' &&
     value.csrf_token.length > 0
@@ -206,13 +213,19 @@ function isToolsResponse(value: unknown): value is ToolsResponse {
 
 export class BackendService implements BackendClient {
   private readonly baseUrl: string
-  private readonly onSessionExpired: () => void
   private session: Session | null = null
   private sessionVersion = 0
+  private readonly sessionExpiredListeners = new Set<() => void>()
 
-  constructor(baseUrl: string, onSessionExpired: () => void) {
+  constructor(baseUrl: string) {
     this.baseUrl = baseUrl
-    this.onSessionExpired = onSessionExpired
+  }
+
+  subscribeToSessionExpired(listener: () => void): () => void {
+    this.sessionExpiredListeners.add(listener)
+    return () => {
+      this.sessionExpiredListeners.delete(listener)
+    }
   }
 
   private setSession(session: Session | null): void {
@@ -220,7 +233,7 @@ export class BackendService implements BackendClient {
     this.sessionVersion += 1
   }
 
-  async login(username: string, password: string): Promise<string> {
+  async login(username: string, password: string): Promise<AuthenticatedUser> {
     const response = await fetch(`${this.baseUrl}/api/auth/login`, {
       method: 'POST',
       credentials: 'include',
@@ -233,10 +246,10 @@ export class BackendService implements BackendClient {
       'The backend response did not contain valid session data.',
     )
     this.setSession(session)
-    return session.username
+    return { username: session.username, is_admin: session.is_admin }
   }
 
-  async getSession(): Promise<string | null> {
+  async getSession(): Promise<AuthenticatedUser | null> {
     const version = this.sessionVersion
     const response = await fetch(`${this.baseUrl}/api/auth/me`, {
       credentials: 'include',
@@ -257,7 +270,7 @@ export class BackendService implements BackendClient {
     if (version === this.sessionVersion) {
       this.setSession(session)
     }
-    return session.username
+    return { username: session.username, is_admin: session.is_admin }
   }
 
   async logout(): Promise<void> {
@@ -333,7 +346,7 @@ export class BackendService implements BackendClient {
     })
     if (response.status === 401 && version === this.sessionVersion) {
       this.setSession(null)
-      this.onSessionExpired()
+      this.sessionExpiredListeners.forEach((listener) => listener())
     }
     return response
   }
